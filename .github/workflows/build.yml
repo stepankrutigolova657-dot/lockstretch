@@ -1,10 +1,35 @@
-ARCHS = armv7
-TARGET = iphone:clang:latest:9.0
+name: Build tweak
 
-include $(THEOS)/makefiles/common.mk
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
-TWEAK_NAME = lockstretch
-lockstretch_FILES = Tweak.xm
-lockstretch_FRAMEWORKS = UIKit
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
 
-include $(THEOS_MAKE_FINAL)/tweak.mk
+      - name: Setup Theos
+        run: |
+          set -e
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          rm -rf "$HOME/theos/sdks"
+          git clone --depth 1 https://github.com/theos/sdks.git "$HOME/theos/sdks"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
+      - name: Build deb
+        env:
+          THEOS: /Users/runner/theos
+        run: |
+          set -e
+          make clean
+          make package FINALPACKAGE=1
+
+      - name: Upload deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: lockstretch-deb
+          path: packages/*.deb
+          if-no-files-found: error
