@@ -16,6 +16,9 @@ jobs:
           echo "THEOS=/opt/theos" >> $GITHUB_ENV
           rm -rf /opt/theos/sdks
           git clone --depth 1 https://github.com/theos/sdks.git /opt/theos/sdks
+          mkdir -p /opt/theos/toolchain/linux/iphone
+          curl -sSL https://github.com/theos/toolchain/releases/download/v0.5/linux-amd64-toolchain.tar.xz -o /tmp/tc.tar.xz
+          tar -xf /tmp/tc.tar.xz -C /opt/theos/toolchain/linux/iphone --strip-components=1
       - name: Build package
         run: make package FINALPACKAGE=1
       - name: Upload deb
