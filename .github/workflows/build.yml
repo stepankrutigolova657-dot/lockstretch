@@ -7,23 +7,14 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install Theos
         run: |
-          git clone --recursive https://github.com/theos/theos.git /opt/theos
-          echo "THEOS=/opt/theos" >> $GITHUB_ENV
-          rm -rf /opt/theos/sdks
-          git clone --depth 1 https://github.com/theos/sdks.git /opt/theos/sdks
-          mkdir -p /opt/theos/toolchain/linux/iphone
-          curl -fsSL https://github.com/theos/toolchain/releases/latest/download/linux-amd64-toolchain.tar.xz -o /tmp/tc.tar.xz || true
-          if [ -s /tmp/tc.tar.xz ] && file /tmp/tc.tar.xz | grep -qiE 'xz|tar|archive'; then
-            tar -xf /tmp/tc.tar.xz -C /opt/theos/toolchain/linux/iphone --strip-components=1
-          else
-            echo "Toolchain release archive not found; checking apt clang"
-            sudo apt-get update && sudo apt-get install -y clang lld
-          fi
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+          git clone --depth 1 https://github.com/theos/sdks.git $HOME/theos/sdks
       - name: Build package
         run: make package FINALPACKAGE=1
       - name: Upload deb
