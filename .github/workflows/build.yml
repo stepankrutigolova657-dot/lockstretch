@@ -17,8 +17,11 @@ jobs:
           rm -rf /opt/theos/sdks
           git clone --depth 1 https://github.com/theos/sdks.git /opt/theos/sdks
           mkdir -p /opt/theos/toolchain/linux/iphone
-          curl -sSL https://github.com/theos/toolchain/releases/download/v0.5/linux-amd64-toolchain.tar.xz -o /tmp/tc.tar.xz
-          tar -xf /tmp/tc.tar.xz -C /opt/theos/toolchain/linux/iphone --strip-components=1
+          TC_URL=$(curl -sSL https://api.github.com/repos/theos/toolchain/releases | grep -oE 'https://[^"]+linux-amd64[^"]+\.tar\.(xz|zst|gz)' | head -n 1)
+          echo "TC_URL=$TC_URL"
+          curl -fsSL "$TC_URL" -o /tmp/tc.tar
+          file /tmp/tc.tar
+          tar -xf /tmp/tc.tar -C /opt/theos/toolchain/linux/iphone --strip-components=1
       - name: Build package
         run: make package FINALPACKAGE=1
       - name: Upload deb
