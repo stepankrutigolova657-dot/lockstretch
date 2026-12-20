@@ -14,6 +14,7 @@ jobs:
         run: |
           git clone --recursive https://github.com/theos/theos.git /opt/theos
           echo "THEOS=/opt/theos" >> $GITHUB_ENV
+          rm -rf /opt/theos/sdks
           git clone --depth 1 https://github.com/theos/sdks.git /opt/theos/sdks
       - name: Build package
         run: make package FINALPACKAGE=1
