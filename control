@@ -1,0 +1,9 @@
+Package: com.legacy.lockstretch
+Name: LockStretch
+Version: 0.0.1
+Architecture: iphoneos-arm
+Description: Stretched LockScreen clock like iOS 26
+Maintainer: stepan
+Author: stepan
+Section: Tweaks
+Depends: mobilesubstrate
