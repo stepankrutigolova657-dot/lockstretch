@@ -17,11 +17,13 @@ jobs:
           rm -rf /opt/theos/sdks
           git clone --depth 1 https://github.com/theos/sdks.git /opt/theos/sdks
           mkdir -p /opt/theos/toolchain/linux/iphone
-          TC_URL=$(curl -sSL https://api.github.com/repos/theos/toolchain/releases | grep -oE 'https://[^"]+linux-amd64[^"]+\.tar\.(xz|zst|gz)' | head -n 1)
-          echo "TC_URL=$TC_URL"
-          curl -fsSL "$TC_URL" -o /tmp/tc.tar
-          file /tmp/tc.tar
-          tar -xf /tmp/tc.tar -C /opt/theos/toolchain/linux/iphone --strip-components=1
+          curl -fsSL https://github.com/theos/toolchain/releases/latest/download/linux-amd64-toolchain.tar.xz -o /tmp/tc.tar.xz || true
+          if [ -s /tmp/tc.tar.xz ] && file /tmp/tc.tar.xz | grep -qiE 'xz|tar|archive'; then
+            tar -xf /tmp/tc.tar.xz -C /opt/theos/toolchain/linux/iphone --strip-components=1
+          else
+            echo "Toolchain release archive not found; checking apt clang"
+            sudo apt-get update && sudo apt-get install -y clang lld
+          fi
       - name: Build package
         run: make package FINALPACKAGE=1
       - name: Upload deb
