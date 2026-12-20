@@ -6,6 +6,5 @@ include $(THEOS)/makefiles/common.mk
 TWEAK_NAME = lockstretch
 lockstretch_FILES = Tweak.xm
 lockstretch_FRAMEWORKS = UIKit
-lockstretch_LIBRARIES = substrate
 
 include $(THEOS)/makefiles/tweak.mk
